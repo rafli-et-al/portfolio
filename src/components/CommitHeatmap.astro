@@ -100,32 +100,32 @@ const defaultCaption = 'Aggregated from local Git history (timestamps only; sour
           <span></span>
         </div>
 
-        <div class="min-w-max">
-          <div class="grid gap-[2px] mb-1.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none" style={`grid-template-columns: repeat(${weeks.length}, 9px);`}>
+        <div class="min-w-max pr-4">
+          <div class="grid gap-[3px] mb-1.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none" style={`grid-template-columns: repeat(${weeks.length}, 13px);`}>
             {monthLabels.map((label) => (
               <span class="h-3 overflow-visible whitespace-nowrap">{label}</span>
             ))}
           </div>
 
           <div
-            class="grid gap-[2px]"
-            style={`grid-template-columns: repeat(${weeks.length}, 9px);`}
+            class="grid gap-[3px]"
+            style={`grid-template-columns: repeat(${weeks.length}, 13px);`}
             role="img"
             aria-label={`${activity.totalCommits} commits across ${activity.activeDays} active days (${rangeLabel}) across ${activity.repoCount} private Bitbucket repositories`}
             data-heatmap-grid
           >
             {weeks.map((week) => (
-              <div class="grid grid-rows-7 gap-[2px]">
+              <div class="grid grid-rows-7 gap-[3px]">
                 {week.map((day) => (
                   day.inRange ? (
                     <span
-                      class={`relative block w-[9px] h-[9px] rounded-[2px] transition-transform duration-150 ease-out hover:scale-[1.35] hover:z-10 hover:ring-1 hover:ring-ink-900 dark:hover:ring-ink-100 cursor-default ${levelClass(day.count, true)}`}
+                      class={`relative block w-[13px] h-[13px] rounded-[2px] transition-transform duration-150 ease-out hover:scale-[1.35] hover:z-10 hover:ring-1 hover:ring-ink-900 dark:hover:ring-ink-100 cursor-default ${levelClass(day.count, true)}`}
                       data-date={day.date}
                       data-count={day.count}
                       title={`${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}`}
                     />
                   ) : (
-                    <span class="block w-[9px] h-[9px]" aria-hidden="true" />
+                    <span class="block w-[13px] h-[13px]" aria-hidden="true" />
                   )
                 ))}
               </div>
