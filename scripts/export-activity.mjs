@@ -60,13 +60,12 @@ for (const repo of repos) {
 
 const now = new Date();
 const windowEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-const rawStart = new Date(windowEnd);
-rawStart.setUTCDate(rawStart.getUTCDate() - 364);
+const rawStart = new Date(Date.UTC(2025, 3, 1));
 const windowStart = new Date(rawStart);
 windowStart.setUTCDate(windowStart.getUTCDate() - windowStart.getUTCDay());
 
+const rangeStartStr = formatUtcDate(rawStart);
 const windowStartStr = formatUtcDate(windowStart);
-const rolling12mStart = formatUtcDate(rawStart);
 const windowEndStr = formatUtcDate(windowEnd);
 
 const days = {};
@@ -74,7 +73,7 @@ let totalCommits = 0;
 let activeDays = 0;
 
 for (const [dateStr, count] of [...allDates.entries()].sort()) {
-  if (dateStr >= rolling12mStart && dateStr <= windowEndStr) {
+  if (dateStr >= rangeStartStr && dateStr <= windowEndStr) {
     days[dateStr] = count;
     totalCommits += count;
     activeDays += 1;
@@ -85,12 +84,13 @@ const sortedAll = [...allDates.keys()].sort();
 const allTimeCommits = [...allDates.values()].reduce((sum, n) => sum + n, 0);
 
 const payload = {
+  rangeStart: rangeStartStr,
   windowStart: windowStartStr,
   windowEnd: windowEndStr,
   totalCommits,
   activeDays,
   allTimeCommits,
-  allTimeStart: sortedAll[0] || windowStartStr,
+  allTimeStart: sortedAll[0] || rangeStartStr,
   repoCount: activeRepoCount,
   days,
 };
@@ -101,6 +101,7 @@ fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
 
 console.log(
   JSON.stringify({
+    rangeStart: payload.rangeStart,
     windowStart: payload.windowStart,
     windowEnd: payload.windowEnd,
     totalCommits: payload.totalCommits,

@@ -3,15 +3,20 @@ import activity from '../data/enterprise-activity.json';
 
 const dayCounts: Record<string, number> = activity.days;
 
+const rangeStartParts = activity.rangeStart.split('-').map(Number);
 const startParts = activity.windowStart.split('-').map(Number);
 const endParts = activity.windowEnd.split('-').map(Number);
+const rangeStartDate = new Date(Date.UTC(rangeStartParts[0], rangeStartParts[1] - 1, rangeStartParts[2]));
 const startDate = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
 const endDate = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const allTimeParts = activity.allTimeStart.split('-').map(Number);
-const sinceLabel = `${monthNames[allTimeParts[1] - 1]} ${allTimeParts[0]}`;
+function formatMonthYear(date: Date): string {
+  return `${monthNames[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+const rangeLabel = `${formatMonthYear(rangeStartDate)} - ${formatMonthYear(endDate)}`;
 
 interface DayCell {
   date: string;
@@ -22,7 +27,7 @@ interface DayCell {
 const weeks: DayCell[][] = [];
 const monthLabels: string[] = [];
 const cursor = new Date(startDate);
-let lastLabeledMonth = -1;
+let lastLabeledKey = '';
 
 while (cursor <= endDate) {
   const week: DayCell[] = [];
@@ -30,14 +35,15 @@ while (cursor <= endDate) {
 
   for (let dow = 0; dow < 7; dow += 1) {
     const iso = cursor.toISOString().slice(0, 10);
-    const inRange = cursor <= endDate;
+    const inRange = cursor >= rangeStartDate && cursor <= endDate;
     const count = inRange ? (dayCounts[iso] ?? 0) : 0;
+    const monthKey = `${cursor.getUTCFullYear()}-${cursor.getUTCMonth()}`;
 
-    if (inRange && cursor.getUTCDate() <= 7 && cursor.getUTCMonth() !== lastLabeledMonth) {
-      if (weeks.length > 0 || dow === 0) {
-        labelForWeek = monthNames[cursor.getUTCMonth()];
-        lastLabeledMonth = cursor.getUTCMonth();
-      }
+    if (inRange && cursor.getUTCDate() <= 7 && monthKey !== lastLabeledKey) {
+      const m = cursor.getUTCMonth();
+      const shortYear = String(cursor.getUTCFullYear()).slice(-2);
+      labelForWeek = (lastLabeledKey === '' || m === 0) ? `${monthNames[m]} '${shortYear}` : monthNames[m];
+      lastLabeledKey = monthKey;
     }
 
     week.push({ date: iso, count, inRange });
@@ -58,15 +64,17 @@ function levelClass(count: number, inRange: boolean): string {
   if (count <= 9) return 'bg-ink-700 dark:bg-ink-300';
   return 'bg-ink-900 dark:bg-ink-100';
 }
+
+const defaultCaption = 'Aggregated from local Git history (timestamps only; source code is proprietary).';
 ---
 
-<div class="pb-8 mb-2 border-b border-paper-border dark:border-paper-dark-border">
+<div class="pb-8 mb-2 border-b border-paper-border dark:border-paper-dark-border" data-heatmap-root>
   <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-3">
     <p class="font-mono text-xs tabular-nums text-ink-700 dark:text-ink-300">
       <strong class="font-semibold text-ink-900 dark:text-ink-100">{activity.totalCommits.toLocaleString('en-US')} commits</strong>
-      {' '}in the last 12 months
+      {' '}across {activity.activeDays} active days ({rangeLabel})
       <span class="text-ink-400 dark:text-ink-500 mx-1">&middot;</span>
-      {activity.allTimeCommits.toLocaleString('en-US')} since {sinceLabel} across {activity.repoCount} private Bitbucket repos
+      {activity.repoCount} private Bitbucket repos
     </p>
     <div class="flex items-center gap-1.5 font-mono text-[10px] text-ink-500 dark:text-ink-400 shrink-0" aria-hidden="true">
       <span>Less</span>
@@ -92,21 +100,33 @@ function levelClass(count: number, inRange: boolean): string {
           <span></span>
         </div>
 
-        <div class="flex-1 min-w-max">
-          <div class="grid gap-[3px] mb-1.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none" style={`grid-template-columns: repeat(${weeks.length}, minmax(10px, 1fr));`}>
+        <div class="min-w-max">
+          <div class="grid gap-[2px] mb-1.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none" style={`grid-template-columns: repeat(${weeks.length}, 9px);`}>
             {monthLabels.map((label) => (
               <span class="h-3 overflow-visible whitespace-nowrap">{label}</span>
             ))}
           </div>
 
-          <div class="grid gap-[3px]" style={`grid-template-columns: repeat(${weeks.length}, minmax(10px, 1fr));`} role="img" aria-label={`${activity.totalCommits} commits across ${activity.activeDays} active days in the last 12 months across ${activity.repoCount} private Bitbucket repositories`}>
+          <div
+            class="grid gap-[2px]"
+            style={`grid-template-columns: repeat(${weeks.length}, 9px);`}
+            role="img"
+            aria-label={`${activity.totalCommits} commits across ${activity.activeDays} active days (${rangeLabel}) across ${activity.repoCount} private Bitbucket repositories`}
+            data-heatmap-grid
+          >
             {weeks.map((week) => (
-              <div class="grid grid-rows-7 gap-[3px]">
+              <div class="grid grid-rows-7 gap-[2px]">
                 {week.map((day) => (
-                  <span
-                    class={`block w-full aspect-square min-w-[10px] rounded-[2px] ${levelClass(day.count, day.inRange)}`}
-                    title={day.inRange ? `${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}` : undefined}
-                  />
+                  day.inRange ? (
+                    <span
+                      class={`relative block w-[9px] h-[9px] rounded-[2px] transition-transform duration-150 ease-out hover:scale-[1.35] hover:z-10 hover:ring-1 hover:ring-ink-900 dark:hover:ring-ink-100 cursor-default ${levelClass(day.count, true)}`}
+                      data-date={day.date}
+                      data-count={day.count}
+                      title={`${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}`}
+                    />
+                  ) : (
+                    <span class="block w-[9px] h-[9px]" aria-hidden="true" />
+                  )
                 ))}
               </div>
             ))}
@@ -116,7 +136,41 @@ function levelClass(count: number, inRange: boolean): string {
     </div>
   </div>
 
-  <p class="font-mono text-[11px] text-ink-500 dark:text-ink-400 mt-2">
-    Aggregated from local Git history (timestamps only; source code is proprietary).
+  <p class="font-mono text-[11px] tabular-nums text-ink-500 dark:text-ink-400 mt-2 transition-colors duration-150 min-h-[1rem]" data-heatmap-readout data-default={defaultCaption}>
+    {defaultCaption}
   </p>
 </div>
+
+<script is:inline>
+  document.querySelectorAll('[data-heatmap-root]').forEach((root) => {
+    const grid = root.querySelector('[data-heatmap-grid]');
+    const readout = root.querySelector('[data-heatmap-readout]');
+    if (!grid || !readout) return;
+
+    const defaultText = readout.getAttribute('data-default') || '';
+    const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+
+    grid.addEventListener('mouseover', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const dateStr = target.getAttribute('data-date');
+      const countStr = target.getAttribute('data-count');
+      if (!dateStr || countStr === null) return;
+
+      const count = Number(countStr);
+      const formatted = dateFormatter.format(new Date(`${dateStr}T00:00:00Z`));
+      readout.textContent = `${formatted}: ${count} ${count === 1 ? 'commit' : 'commits'}`;
+      readout.classList.add('text-ink-900', 'dark:text-ink-100');
+    });
+
+    grid.addEventListener('mouseleave', () => {
+      readout.textContent = defaultText;
+      readout.classList.remove('text-ink-900', 'dark:text-ink-100');
+    });
+  });
+</script>
