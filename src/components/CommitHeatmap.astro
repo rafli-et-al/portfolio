@@ -1,0 +1,122 @@
+---
+import activity from '../data/enterprise-activity.json';
+
+const dayCounts: Record<string, number> = activity.days;
+
+const startParts = activity.windowStart.split('-').map(Number);
+const endParts = activity.windowEnd.split('-').map(Number);
+const startDate = new Date(Date.UTC(startParts[0], startParts[1] - 1, startParts[2]));
+const endDate = new Date(Date.UTC(endParts[0], endParts[1] - 1, endParts[2]));
+
+const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const allTimeParts = activity.allTimeStart.split('-').map(Number);
+const sinceLabel = `${monthNames[allTimeParts[1] - 1]} ${allTimeParts[0]}`;
+
+interface DayCell {
+  date: string;
+  count: number;
+  inRange: boolean;
+}
+
+const weeks: DayCell[][] = [];
+const monthLabels: string[] = [];
+const cursor = new Date(startDate);
+let lastLabeledMonth = -1;
+
+while (cursor <= endDate) {
+  const week: DayCell[] = [];
+  let labelForWeek = '';
+
+  for (let dow = 0; dow < 7; dow += 1) {
+    const iso = cursor.toISOString().slice(0, 10);
+    const inRange = cursor <= endDate;
+    const count = inRange ? (dayCounts[iso] ?? 0) : 0;
+
+    if (inRange && cursor.getUTCDate() <= 7 && cursor.getUTCMonth() !== lastLabeledMonth) {
+      if (weeks.length > 0 || dow === 0) {
+        labelForWeek = monthNames[cursor.getUTCMonth()];
+        lastLabeledMonth = cursor.getUTCMonth();
+      }
+    }
+
+    week.push({ date: iso, count, inRange });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  weeks.push(week);
+  monthLabels.push(labelForWeek);
+}
+
+function levelClass(count: number, inRange: boolean): string {
+  if (!inRange) return 'bg-transparent';
+  if (count === 0) {
+    return 'bg-paper-subtle dark:bg-paper-dark-subtle ring-1 ring-inset ring-paper-border/80 dark:ring-paper-dark-border/80';
+  }
+  if (count <= 2) return 'bg-ink-300 dark:bg-ink-700';
+  if (count <= 5) return 'bg-ink-500 dark:bg-ink-500';
+  if (count <= 9) return 'bg-ink-700 dark:bg-ink-300';
+  return 'bg-ink-900 dark:bg-ink-100';
+}
+---
+
+<div class="pb-8 mb-2 border-b border-paper-border dark:border-paper-dark-border">
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-3">
+    <p class="font-mono text-xs tabular-nums text-ink-700 dark:text-ink-300">
+      <strong class="font-semibold text-ink-900 dark:text-ink-100">{activity.totalCommits.toLocaleString('en-US')} commits</strong>
+      {' '}in the last 12 months
+      <span class="text-ink-400 dark:text-ink-500 mx-1">&middot;</span>
+      {activity.allTimeCommits.toLocaleString('en-US')} since {sinceLabel} across {activity.repoCount} private Bitbucket repos
+    </p>
+    <div class="flex items-center gap-1.5 font-mono text-[10px] text-ink-500 dark:text-ink-400 shrink-0" aria-hidden="true">
+      <span>Less</span>
+      <span class="w-2.5 h-2.5 rounded-[2px] bg-paper-subtle dark:bg-paper-dark-subtle ring-1 ring-inset ring-paper-border/80 dark:ring-paper-dark-border/80"></span>
+      <span class="w-2.5 h-2.5 rounded-[2px] bg-ink-300 dark:bg-ink-700"></span>
+      <span class="w-2.5 h-2.5 rounded-[2px] bg-ink-500 dark:bg-ink-500"></span>
+      <span class="w-2.5 h-2.5 rounded-[2px] bg-ink-700 dark:bg-ink-300"></span>
+      <span class="w-2.5 h-2.5 rounded-[2px] bg-ink-900 dark:bg-ink-100"></span>
+      <span>More</span>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto pb-1">
+    <div class="inline-block min-w-full">
+      <div class="flex gap-2">
+        <div class="flex flex-col justify-between pt-5 pb-0.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none shrink-0 w-7">
+          <span></span>
+          <span>Mon</span>
+          <span></span>
+          <span>Wed</span>
+          <span></span>
+          <span>Fri</span>
+          <span></span>
+        </div>
+
+        <div class="flex-1 min-w-max">
+          <div class="grid gap-[3px] mb-1.5 font-mono text-[10px] leading-none text-ink-500 dark:text-ink-400 select-none" style={`grid-template-columns: repeat(${weeks.length}, minmax(10px, 1fr));`}>
+            {monthLabels.map((label) => (
+              <span class="h-3 overflow-visible whitespace-nowrap">{label}</span>
+            ))}
+          </div>
+
+          <div class="grid gap-[3px]" style={`grid-template-columns: repeat(${weeks.length}, minmax(10px, 1fr));`} role="img" aria-label={`${activity.totalCommits} commits across ${activity.activeDays} active days in the last 12 months across ${activity.repoCount} private Bitbucket repositories`}>
+            {weeks.map((week) => (
+              <div class="grid grid-rows-7 gap-[3px]">
+                {week.map((day) => (
+                  <span
+                    class={`block w-full aspect-square min-w-[10px] rounded-[2px] ${levelClass(day.count, day.inRange)}`}
+                    title={day.inRange ? `${day.date}: ${day.count} ${day.count === 1 ? 'commit' : 'commits'}` : undefined}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="font-mono text-[11px] text-ink-500 dark:text-ink-400 mt-2">
+    Aggregated from local Git history (timestamps only; source code is proprietary).
+  </p>
+</div>

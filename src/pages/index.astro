@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Masthead from '../components/Masthead.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import EnterpriseCaseCard from '../components/EnterpriseCaseCard.astro';
+import CommitHeatmap from '../components/CommitHeatmap.astro';
 import TechMatrix from '../components/TechMatrix.astro';
 import DirectContact from '../components/DirectContact.astro';
 import { getCollection } from 'astro:content';
@@ -66,6 +67,8 @@ const iotStudy = sortedCaseStudies.find(
       subtitle="PT Telkom Akses"
       id="work"
     />
+
+    <CommitHeatmap />
 
     <div class="divide-y divide-paper-border dark:divide-paper-dark-border">
       {enterpriseStudies.map((cs) => (
