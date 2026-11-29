@@ -1,0 +1,22 @@
+---
+interface Props {
+  number: string;
+  title: string;
+  subtitle?: string;
+  id?: string;
+}
+
+const { number, title, subtitle, id } = Astro.props;
+---
+
+<div class="mt-14 mb-6 border-t border-b border-paper-border dark:border-paper-dark-border py-3 scroll-mt-6" id={id}>
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+    <div class="flex items-baseline gap-3">
+      <span class="font-mono text-xs tabular-nums text-ink-500 dark:text-ink-400 font-semibold">{number}</span>
+      <h2 class="font-serif text-2xl font-medium tracking-tight text-ink-900 dark:text-ink-100">{title}</h2>
+    </div>
+    {subtitle && (
+      <span class="text-xs font-mono text-ink-500 dark:text-ink-400">{subtitle}</span>
+    )}
+  </div>
+</div>

@@ -1,0 +1,33 @@
+﻿---
+const categories = [
+  {
+    name: "Backend & Architecture",
+    skills: ["PHP 8.2+", "Laravel 10–12", "Repository-Service Pattern", "REST APIs", "Workflow State Machines", "Node.js", "TypeScript"],
+  },
+  {
+    name: "Data & Search",
+    skills: ["MySQL", "PostgreSQL", "Oracle DB", "Elasticsearch", "Query Optimization", "Batch CSV / Excel Ingestion"],
+  },
+  {
+    name: "IoT & Real-Time",
+    skills: ["ESP32 (C/C++)", "MQTT (Mosquitto)", "Laravel Reverb (WebSockets)", "Supervisor", "SCT-013 Current Sensing"],
+  },
+  {
+    name: "Frontend, Auth & Infra",
+    skills: ["Livewire", "Tailwind CSS", "Astro", "Laravel Passport (OAuth2 / SSO)", "Spatie RBAC", "Docker", "Linux (Ubuntu)", "FPDI / DomPDF"],
+  },
+];
+---
+
+<div class="divide-y divide-paper-border dark:divide-paper-dark-border border-t border-b border-paper-border dark:border-paper-dark-border">
+  {categories.map((cat) => (
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 py-4 items-baseline">
+      <h3 class="md:col-span-4 font-serif font-medium text-base text-ink-900 dark:text-ink-100">
+        {cat.name}
+      </h3>
+      <p class="md:col-span-8 font-mono text-xs leading-relaxed text-ink-700 dark:text-ink-300">
+        {cat.skills.join(' · ')}
+      </p>
+    </div>
+  ))}
+</div>

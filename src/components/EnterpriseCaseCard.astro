@@ -1,0 +1,53 @@
+﻿---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  caseStudy: CollectionEntry<'case-studies'>;
+}
+
+const { caseStudy } = Astro.props;
+const { data, slug } = caseStudy;
+const displayStack = data.stack.slice(0, 6);
+---
+
+<article class="py-8 first:pt-2">
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tabular-nums text-ink-500 dark:text-ink-400 mb-2">
+    <span class="font-semibold text-ink-900 dark:text-ink-100">{data.organization}</span>
+    <span>&middot;</span>
+    <span>{data.systemCode}</span>
+    <span>&middot;</span>
+    <span>{data.period}</span>
+  </div>
+
+  <h3 class="font-serif text-2xl sm:text-3xl font-medium text-ink-900 dark:text-ink-100 tracking-tight leading-snug mb-3">
+    <a href={`/case-studies/${slug}`} class="hover:underline">
+      {data.title}
+    </a>
+  </h3>
+
+  <p class="font-sans text-base text-ink-700 dark:text-ink-300 leading-relaxed max-w-3xl">
+    {data.summary}
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 mt-5 border-t border-paper-border dark:border-paper-dark-border">
+    {data.keyMetrics.map((item) => (
+      <div class="flex flex-col">
+        <span class="font-serif text-xl font-medium tabular-nums text-ink-900 dark:text-ink-100">{item.metric}</span>
+        <span class="font-mono text-xs text-ink-500 dark:text-ink-400">{item.label}</span>
+      </div>
+    ))}
+  </div>
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5 pt-3 border-t border-paper-border/60 dark:border-paper-dark-border/60">
+    <div class="font-mono text-xs text-ink-500 dark:text-ink-400 leading-relaxed">
+      {displayStack.join(' · ')}
+    </div>
+
+    <a
+      href={`/case-studies/${slug}`}
+      class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink-900 dark:text-ink-100 hover:underline shrink-0"
+    >
+      Read case study &rarr;
+    </a>
+  </div>
+</article>

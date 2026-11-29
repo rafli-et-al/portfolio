@@ -1,0 +1,94 @@
+﻿---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const caseStudies = await getCollection('case-studies');
+  return caseStudies.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'case-studies'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await entry.render();
+
+const allStudies = await getCollection('case-studies');
+const sorted = allStudies.sort((a, b) => a.data.order - b.data.order);
+const currentIndex = sorted.findIndex((s) => s.slug === entry.slug);
+const prevStudy = currentIndex > 0 ? sorted[currentIndex - 1] : null;
+const nextStudy = currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null;
+---
+
+<Layout title={`${data.title} | Engineering Case Study`}>
+  <nav class="mb-8 font-mono text-xs">
+    <a href="/" class="hover:underline text-ink-600 dark:text-ink-400 inline-flex items-center gap-1">
+      &larr; Back to Portfolio
+    </a>
+  </nav>
+
+  <header class="border-b border-paper-border dark:border-paper-dark-border pb-6 mb-8">
+    <div class="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums text-ink-500 dark:text-ink-400 mb-3">
+      <span class="font-semibold text-ink-900 dark:text-ink-100">
+        {data.organization}
+      </span>
+      <span>&middot;</span>
+      <span>{data.systemCode}</span>
+      <span>&middot;</span>
+      <span>{data.period}</span>
+      <span>&middot;</span>
+      <span>{data.role}</span>
+    </div>
+
+    <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-[-0.02em] text-ink-900 dark:text-ink-100 mb-4 leading-tight">
+      {data.title}
+    </h1>
+
+    <p class="font-sans text-lg text-ink-600 dark:text-ink-400 leading-relaxed max-w-3xl">
+      {data.tagline}
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 border-t border-b border-paper-border dark:border-paper-dark-border my-6">
+      {data.keyMetrics.map((item) => (
+        <div class="flex flex-col">
+          <span class="font-serif text-3xl font-medium tabular-nums text-ink-900 dark:text-ink-100">{item.metric}</span>
+          <span class="font-mono text-xs uppercase tracking-wider text-ink-500 dark:text-ink-400 font-semibold">{item.label}</span>
+          <span class="font-sans text-xs text-ink-600 dark:text-ink-400 mt-1 leading-snug">{item.context}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 pt-2">
+      {data.stack.map((tech) => (
+        <span class="text-xs font-mono px-2.5 py-1 bg-paper-subtle dark:bg-paper-dark-subtle border border-paper-border dark:border-paper-dark-border text-ink-800 dark:text-ink-200">
+          {tech}
+        </span>
+      ))}
+    </div>
+  </header>
+
+  <article class="prose dark:prose-invert max-w-none font-sans leading-relaxed mb-16">
+    <Content />
+  </article>
+
+  <div class="border-t border-b border-double border-paper-border dark:border-paper-dark-border py-6 my-10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+    {prevStudy ? (
+      <a href={`/case-studies/${prevStudy.slug}`} class="p-4 bg-paper-subtle dark:bg-paper-dark-subtle border border-paper-border dark:border-paper-dark-border hover:border-ink-900 dark:hover:border-ink-100 transition-colors">
+        <span class="text-ink-400 block mb-1">&larr; Previous Case Study</span>
+        <span class="font-serif font-medium text-sm text-ink-900 dark:text-ink-100 block">{prevStudy.data.title}</span>
+      </a>
+    ) : <div></div>}
+
+    {nextStudy && (
+      <a href={`/case-studies/${nextStudy.slug}`} class="p-4 bg-paper-subtle dark:bg-paper-dark-subtle border border-paper-border dark:border-paper-dark-border hover:border-ink-900 dark:hover:border-ink-100 transition-colors text-right sm:col-start-2">
+        <span class="text-ink-400 block mb-1">Next Case Study &rarr;</span>
+        <span class="font-serif font-medium text-sm text-ink-900 dark:text-ink-100 block">{nextStudy.data.title}</span>
+      </a>
+    )}
+  </div>
+</Layout>

@@ -1,0 +1,166 @@
+﻿---
+import Layout from '../layouts/Layout.astro';
+import Masthead from '../components/Masthead.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import EnterpriseCaseCard from '../components/EnterpriseCaseCard.astro';
+import TechMatrix from '../components/TechMatrix.astro';
+import DirectContact from '../components/DirectContact.astro';
+import { getCollection } from 'astro:content';
+
+const allStudies = await getCollection('case-studies');
+const sortedCaseStudies = allStudies.sort((a, b) => a.data.order - b.data.order);
+
+const enterpriseStudies = sortedCaseStudies.filter(
+  (cs) => cs.data.organization === 'PT Telkom Akses'
+);
+const iotStudy = sortedCaseStudies.find(
+  (cs) => cs.data.organization === 'Hotel Tentrem Yogyakarta'
+);
+---
+
+<Layout title="Rafli Rajendra Permana | Backend & Full-Stack Software Engineer">
+  <Masthead />
+
+  <section class="pb-10 border-b border-paper-border dark:border-paper-dark-border">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8">
+        <h2 class="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-ink-900 dark:text-ink-100 leading-tight mb-5">
+          Backend systems, workflow architecture, and hardware-to-cloud IoT.
+        </h2>
+        <div class="font-sans text-base text-ink-700 dark:text-ink-300 space-y-4 leading-relaxed">
+          <p>
+            I'm a backend and full-stack engineer with <span class="tabular-nums">3.5+</span> years of experience building production systems across enterprise telecommunications and commercial IoT.
+          </p>
+          <p>
+            At <strong class="font-semibold text-ink-900 dark:text-ink-100">PT Telkom Akses</strong>, I build and refactor internal Laravel applications covering multi-stage approval workflows, Repository-Service layers, batch CSV imports, and centralized SSO. For <strong class="font-semibold text-ink-900 dark:text-ink-100">Hotel Tentrem Yogyakarta</strong>, I built an end-to-end IoT EV charging system connecting custom ESP32 firmware and MQTT to a Laravel Reverb WebSocket dashboard.
+          </p>
+        </div>
+      </div>
+
+      <dl class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-paper-border dark:border-paper-dark-border pt-6 lg:pt-0 lg:pl-6 font-mono text-xs space-y-4">
+        <div>
+          <dt class="text-ink-500 dark:text-ink-400 uppercase tracking-wider mb-1">Education</dt>
+          <dd class="font-semibold text-ink-900 dark:text-ink-100">Internet Engineering (B.Appl.Sc.)</dd>
+          <dd class="text-ink-600 dark:text-ink-400">Universitas Gadjah Mada (UGM) &middot; Valedictorian</dd>
+        </div>
+        <div class="pt-3 border-t border-paper-border dark:border-paper-dark-border">
+          <dt class="text-ink-500 dark:text-ink-400 uppercase tracking-wider mb-1">Focus</dt>
+          <dd class="text-ink-900 dark:text-ink-100">Laravel, Workflow Architecture, SSO, IoT &amp; WebSockets</dd>
+        </div>
+        <div class="pt-3 border-t border-paper-border dark:border-paper-dark-border">
+          <dt class="text-ink-500 dark:text-ink-400 uppercase tracking-wider mb-1">Location</dt>
+          <dd class="text-ink-900 dark:text-ink-100 tabular-nums">Yogyakarta, ID (UTC+7)</dd>
+        </div>
+        <div class="pt-3 border-t border-paper-border dark:border-paper-dark-border">
+          <dt class="text-ink-500 dark:text-ink-400 uppercase tracking-wider mb-1">Status</dt>
+          <dd class="text-ink-900 dark:text-ink-100">Open to full-time roles &amp; contract work</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <SectionHeader
+      number="01"
+      title="Enterprise Systems"
+      subtitle="PT Telkom Akses"
+      id="work"
+    />
+
+    <div class="divide-y divide-paper-border dark:divide-paper-dark-border">
+      {enterpriseStudies.map((cs) => (
+        <EnterpriseCaseCard caseStudy={cs} />
+      ))}
+    </div>
+  </section>
+
+  {iotStudy && (
+    <section>
+      <SectionHeader
+        number="02"
+        title="IoT & Hardware Systems"
+        subtitle="Hotel Tentrem Yogyakarta"
+        id="iot"
+      />
+
+      <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tabular-nums text-ink-500 dark:text-ink-400 mb-2">
+            <span class="font-semibold text-ink-900 dark:text-ink-100">{iotStudy.data.organization}</span>
+            <span>&middot;</span>
+            <span>{iotStudy.data.systemCode}</span>
+            <span>&middot;</span>
+            <span>{iotStudy.data.period}</span>
+          </div>
+
+          <h3 class="font-serif text-2xl sm:text-3xl font-medium text-ink-900 dark:text-ink-100 tracking-tight leading-snug mb-3">
+            <a href={`/case-studies/${iotStudy.slug}`} class="hover:underline">
+              {iotStudy.data.title}
+            </a>
+          </h3>
+
+          <p class="font-sans text-base text-ink-700 dark:text-ink-300 leading-relaxed mb-5">
+            {iotStudy.data.summary}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-t border-b border-paper-border dark:border-paper-dark-border mb-5">
+            {iotStudy.data.keyMetrics.map((item) => (
+              <div class="flex flex-col">
+                <span class="font-serif text-xl font-medium tabular-nums text-ink-900 dark:text-ink-100">{item.metric}</span>
+                <span class="font-mono text-xs text-ink-500 dark:text-ink-400">{item.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div class="font-mono text-xs text-ink-500 dark:text-ink-400 leading-relaxed mb-5">
+            {iotStudy.data.stack.slice(0, 6).join(' · ')}
+          </div>
+
+          <div>
+            <a
+              href={`/case-studies/${iotStudy.slug}`}
+              class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-ink-900 dark:text-ink-100 hover:underline"
+            >
+              Read Case Study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <figure class="lg:col-span-5 border border-paper-border dark:border-paper-dark-border bg-paper-subtle dark:bg-paper-dark-subtle p-2">
+          <a href={`/case-studies/${iotStudy.slug}`} class="block overflow-hidden">
+            <img
+              src="/images/ev-charging-iot/enclosure-pcb.jpg"
+              alt="Custom ESP32 and dual HLK-5M05 controller enclosure with 2-channel relay module"
+              class="w-full h-auto object-cover block"
+              loading="lazy"
+            />
+          </a>
+          <figcaption class="font-mono text-[11px] text-ink-500 dark:text-ink-400 mt-2 px-1 leading-snug">
+            Fig. 1: Custom ESP32 &amp; dual HLK-5M05 controller enclosure
+          </figcaption>
+        </figure>
+      </article>
+    </section>
+  )}
+
+  <section>
+    <SectionHeader
+      number="03"
+      title="Technical Stack"
+      subtitle="Languages, frameworks, databases & protocols"
+      id="stack"
+    />
+
+    <TechMatrix />
+  </section>
+
+  <section>
+    <SectionHeader
+      number="04"
+      title="Contact"
+      id="contact"
+    />
+
+    <DirectContact />
+  </section>
+</Layout>

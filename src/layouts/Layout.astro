@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "Rafli Rajendra Permana, Software Engineer working on Laravel backend systems, approval workflows, enterprise SSO, and IoT telemetry.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+    />
+    <script is:inline>
+      const theme = (() => {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+          return localStorage.getItem('theme');
+        }
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+        return 'light';
+      })();
+
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+  </head>
+  <body class="min-h-screen bg-paper-light text-ink-900 dark:bg-paper-dark dark:text-ink-100 flex flex-col items-center">
+    <div class="w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col flex-1 border-x border-paper-border dark:border-paper-dark-border">
+      <slot />
+
+      <footer class="mt-20 pt-8 pb-12 border-t border-paper-border dark:border-paper-dark-border text-xs text-ink-500 dark:text-ink-400 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+          <span class="font-serif font-semibold text-ink-900 dark:text-ink-100">Rafli Rajendra Permana</span>
+          <span class="mx-1.5">&bull;</span>
+          <span class="font-mono">Yogyakarta, Indonesia</span>
+        </div>
+        <div class="flex items-center gap-6 font-mono">
+          <a href="mailto:rafli.rajendra93@gmail.com" class="hover:text-ink-900 dark:hover:text-ink-100 transition-colors">Email</a>
+          <a href="https://linkedin.com/in/rafli-rajendra" target="_blank" rel="noopener noreferrer" class="hover:text-ink-900 dark:hover:text-ink-100 transition-colors">LinkedIn</a>
+          <a href="https://github.com/rafli-et-al" target="_blank" rel="noopener noreferrer" class="hover:text-ink-900 dark:hover:text-ink-100 transition-colors">GitHub</a>
+          <button data-theme-toggle type="button" class="px-2 py-1 border border-paper-border dark:border-paper-dark-border hover:border-ink-900 dark:hover:border-ink-100 text-ink-700 dark:text-ink-300 transition-colors" aria-label="Toggle theme">
+            <span class="dark:hidden">Dark</span>
+            <span class="hidden dark:inline">Light</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      });
+    </script>
+  </body>
+</html>

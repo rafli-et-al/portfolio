@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply bg-paper-light text-ink-900 font-sans antialiased selection:bg-ink-900 selection:text-paper-light dark:bg-paper-dark dark:text-ink-100 dark:selection:bg-ink-100 dark:selection:text-paper-dark transition-colors duration-200 text-base leading-relaxed;
+  }
+}
